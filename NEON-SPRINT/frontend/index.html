@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON SPRINT — 2D Endless Runner</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">NEON SPRINT</div>
+      <nav class="topbar-nav" aria-label="Primary">
+        <button id="navMenuBtn" class="nav-link active" type="button">Menu</button>
+        <button id="navLeaderboardBtn" class="nav-link" type="button">Leaderboard</button>
+      </nav>
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" class="btn-ghost" type="button" aria-label="Toggle Sound">Sound: On</button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage (Fixed Viewport, No Scrollbars) -->
+    <main class="stage-container">
+      <div class="canvas-frame" id="canvasFrame">
+        <!-- HTML5 Canvas for 60fps 2D Graphics -->
+        <canvas id="gameCanvas" width="1200" height="580" aria-label="Neon Sprint Game Canvas"></canvas>
+
+        <!-- Gameplay HUD Overlay (Shown During Active Play & Pause) -->
+        <div id="hudOverlay" class="hud-overlay hidden">
+          <div class="hud-metrics">
+            <div class="hud-item">
+              <span class="hud-label">Score</span>
+              <span id="hudScore" class="hud-value tabular-nums">0</span>
+            </div>
+            <span class="hud-sep" aria-hidden="true">/</span>
+            <div class="hud-item">
+              <span class="hud-label">Coins</span>
+              <span id="hudCoins" class="hud-value accent-green tabular-nums">0</span>
+            </div>
+            <span class="hud-sep" aria-hidden="true">/</span>
+            <div class="hud-item">
+              <span class="hud-label">Best</span>
+              <span id="hudBest" class="hud-value accent-cyan tabular-nums">0</span>
+            </div>
+            <span class="hud-sep" aria-hidden="true">/</span>
+            <div class="hud-item">
+              <span class="hud-label">Speed</span>
+              <span id="hudSpeed" class="hud-value tabular-nums">1.0x</span>
+            </div>
+          </div>
+          <div class="hud-controls">
+            <button id="pauseBtn" class="btn-secondary" type="button">Pause</button>
+          </div>
+        </div>
+
+        <!-- SCREEN 1: MAIN MENU -->
+        <section id="menuScreen" class="screen-overlay" aria-labelledby="menuTitle">
+          <div class="panel menu-panel">
+            <div class="logo-lockup">
+              <img src="assets/images/logo.svg" alt="Neon Sprint emblem" class="logo-icon" />
+              <h1 id="menuTitle" class="game-title">NEON SPRINT</h1>
+            </div>
+            <p class="subtitle">
+              Race across the midnight skyline. Leap past plasma hazards and collect neon energy coins as speed intensifies.
+            </p>
+
+            <div class="meta-strip">
+              <span>Best Score: <strong id="menuBestScore" class="accent-green tabular-nums">0</strong></span>
+              <span aria-hidden="true">&middot;</span>
+              <span id="backendStatusText">Leaderboard: Checking...</span>
+            </div>
+
+            <div class="player-row">
+              <label for="playerNameInput" class="input-label">Runner Name</label>
+              <input
+                id="playerNameInput"
+                class="text-input"
+                type="text"
+                maxlength="18"
+                placeholder="Runner"
+                autocomplete="nickname"
+              />
+            </div>
+
+            <div class="instructions-grid">
+              <div class="instruction-item">
+                <span class="key-cap">Space / Up</span>
+                <span>Jump &amp; Double Jump</span>
+              </div>
+              <div class="instruction-item">
+                <span class="key-cap">Click / Tap</span>
+                <span>Mobile &amp; Mouse Jump</span>
+              </div>
+              <div class="instruction-item">
+                <span class="key-cap">P / Esc</span>
+                <span>Pause or Resume</span>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button id="playBtn" class="btn-primary" type="button">Play Game</button>
+              <button id="menuLeaderboardBtn" class="btn-secondary" type="button">Leaderboard</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section id="pauseScreen" class="screen-overlay hidden" aria-labelledby="pauseTitle">
+          <div class="panel compact-panel">
+            <h2 id="pauseTitle" class="panel-title">Game Paused</h2>
+            <p class="panel-desc">Press Space, P, or click Resume to continue your run.</p>
+            <div class="action-row">
+              <button id="resumeBtn" class="btn-primary" type="button">Resume</button>
+              <button id="pauseRestartBtn" class="btn-secondary" type="button">Restart</button>
+              <button id="pauseMenuBtn" class="btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: GAME OVER -->
+        <section id="gameOverScreen" class="screen-overlay hidden" aria-labelledby="gameOverTitle">
+          <div class="panel compact-panel">
+            <h2 id="gameOverTitle" class="panel-title">Run Complete</h2>
+            <p id="newRecordBanner" class="record-note hidden">New Personal Best Achieved</p>
+
+            <div class="summary-grid">
+              <div class="summary-stat">
+                <span class="stat-label">Final Score</span>
+                <span id="finalScore" class="stat-value accent-cyan tabular-nums">0</span>
+              </div>
+              <div class="summary-stat">
+                <span class="stat-label">Best Score</span>
+                <span id="finalBestScore" class="stat-value accent-green tabular-nums">0</span>
+              </div>
+              <div class="summary-stat">
+                <span class="stat-label">Coins</span>
+                <span id="finalCoins" class="stat-value tabular-nums">0</span>
+              </div>
+              <div class="summary-stat">
+                <span class="stat-label">Peak Speed</span>
+                <span id="finalSpeed" class="stat-value tabular-nums">1.0x</span>
+              </div>
+            </div>
+
+            <p id="saveStatusText" class="save-status">Saving score...</p>
+
+            <div class="action-row">
+              <button id="restartBtn" class="btn-primary" type="button">Restart</button>
+              <button id="gameOverLeaderboardBtn" class="btn-secondary" type="button">Leaderboard</button>
+              <button id="mainMenuBtn" class="btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: LEADERBOARD -->
+        <section id="leaderboardScreen" class="screen-overlay hidden" aria-labelledby="leaderboardTitle">
+          <div class="panel leaderboard-panel">
+            <div class="leaderboard-header">
+              <div>
+                <h2 id="leaderboardTitle" class="panel-title">Top 20 Leaderboard</h2>
+                <p id="leaderboardSubtitle" class="panel-desc">Global rankings stored on the FastAPI backend.</p>
+              </div>
+              <button id="refreshLeaderboardBtn" class="btn-secondary" type="button">Refresh</button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Runner</th>
+                    <th class="num">Score</th>
+                    <th class="num">Coins</th>
+                    <th class="num">Date</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                  <tr>
+                    <td colspan="5" class="empty-cell">Loading scores...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="action-row">
+              <button id="leaderboardPlayBtn" class="btn-primary" type="button">Play Game</button>
+              <button id="leaderboardBackBtn" class="btn-ghost" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

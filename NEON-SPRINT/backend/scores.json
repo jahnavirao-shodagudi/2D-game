@@ -1,0 +1,23 @@
+[
+  {
+    "id": "seed-1",
+    "player_name": "Kira",
+    "score": 1420,
+    "coins": 18,
+    "created_at": "2026-12-09T18:15:00+00:00"
+  },
+  {
+    "id": "seed-2",
+    "player_name": "Devon",
+    "score": 1085,
+    "coins": 14,
+    "created_at": "2026-12-09T19:40:00+00:00"
+  },
+  {
+    "id": "seed-3",
+    "player_name": "Mina",
+    "score": 840,
+    "coins": 11,
+    "created_at": "2026-12-10T09:10:00+00:00"
+  }
+]
